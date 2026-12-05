@@ -1,0 +1,24 @@
+# Cloudflare Workers static assets — files in this directory are NOT uploaded.
+# wrangler.jsonc sets "directory": ".", so everything here would otherwise be
+# published at https://weblyftgo.online/. Same syntax as .gitignore.
+#
+# DO NOT ADD _headers, robots.txt or sitemap.xml to this list. _headers is read
+# by Cloudflare at deploy time, and the other two must stay publicly crawlable.
+# Excluding _headers silently drops every header rule on the site.
+
+backend/
+worker.js
+wrangler.jsonc
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.git/
+node_modules/
+.wrangler/
+.audit/
+.DS_Store
+*.md
+package.json
+package-lock.json

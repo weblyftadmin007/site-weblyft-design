@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client portal | Weblyft Design</title>
+<meta name="description" content="Private client portal for Weblyft Design AEO and GEO clients. Sign-in required.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f2eee1">
+<link rel="icon" href="favicon-v2.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon-v2.svg">
+<link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<a class="skip" href="#portal-main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span class="brand-name">Weblyft Design</span>
+    </a>
+    <p class="portal-tag mono">Client portal</p>
+    <div class="portal-head-actions">
+      <a class="link-arrow" href="/aeo-geo">What is included</a>
+      <button class="btn btn-sm btn-outline" type="button" id="sign-out" hidden>Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main id="portal-main" class="portal-main">
+  <div class="wrap">
+    <div id="portal-app" class="portal-app">
+      <noscript>
+        <div class="plate">
+          <h1>The portal needs JavaScript</h1>
+          <p>Sign-in runs in the browser, so this page can load nothing without it. Turn JavaScript on, or write to <a href="mailto:hello@weblyftgo.online">hello@weblyftgo.online</a> and the report will be sent by email.</p>
+        </div>
+      </noscript>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-base">
+      <span>&copy; 2026 Weblyft Design</span>
+      <span class="foot-legal"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/portal" aria-current="page">Client login</a></span>
+      <span>Private client area · <a href="mailto:hello@weblyftgo.online">hello@weblyftgo.online</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="vendor/supabase.2.45.4.js" defer></script>
+<script src="portal.js" defer></script>
+</body>
+</html>

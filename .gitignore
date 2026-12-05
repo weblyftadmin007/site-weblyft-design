@@ -1,0 +1,10 @@
+.DS_Store
+
+# Environment files. The anon key lives in Weblyft/portal.js (public by design),
+# but anything in an env file stays out of the repository.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/

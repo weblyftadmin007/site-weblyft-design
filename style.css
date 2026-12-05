@@ -1516,6 +1516,48 @@ textarea.input { min-height: 150px; resize: vertical; }
   .err-copy .actions .btn, .err-copy .actions .link-arrow { justify-content: center; text-align: center; }
 }
 
+/* --- Client dashboard preview (AEO and GEO page) --------------------------
+   The sample panel in the "Client dashboard" section. Example data only; the
+   live panel is /portal, which has its own stylesheet. */
+.dash-preview { display: grid; gap: 20px; }
+.dash-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr);
+  gap: 22px 34px;
+  align-items: end;
+  border-top: 1px solid var(--rule-soft);
+  padding-top: 18px;
+}
+.dash-figure { margin: 0; }
+.dash-figure svg { width: 100%; height: auto; }
+.dash-figure figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-top: 8px;
+}
+.spark-line { fill: none; stroke: var(--flame); stroke-width: 3; }
+.spark-base { stroke: var(--rule-soft); stroke-width: 1; }
+.dash-donut svg { max-width: 154px; margin-inline: auto; }
+.dash-donut .donut-track { fill: none; stroke: var(--paper-deep); stroke-width: 10; }
+.dash-donut .donut-value { fill: none; stroke: var(--ink); stroke-width: 10; }
+.dash-donut text {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  fill: var(--ink);
+}
+.dash-donut text:last-child {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  fill: var(--ink-3);
+}
+@media (max-width: 700px) { .dash-charts { grid-template-columns: 1fr; } }
+
 /* --- Motion & print ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
