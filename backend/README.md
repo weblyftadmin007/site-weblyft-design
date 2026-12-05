@@ -63,7 +63,9 @@ function, which checks `is_admin()` itself.
 
 ## 5. Add the first client
 
-1. In the portal's Admin tab, create the client.
+1. In the portal's Admin tab, create the client. With no clients yet, the Admin
+   tab opens straight onto the "Create a client" form; that first client is what
+   the rest of the admin panels write to.
 2. Tick the services bought, then Save. Prices stay on the public pages; this
    table records what was bought, not what was charged.
 3. Create the client's login under Authentication → Users (Add user, auto-confirm
@@ -83,6 +85,33 @@ run_date,question,platform,mentioned,position,cited_url,competitors,is_monthly
 - `mentioned` accepts yes/true/1.
 - `is_monthly` accepts yes/true/1; leave it blank for baseline (audit) rows.
 - Quoted fields with commas are supported.
+
+### "This sign-in is not linked to a client account"
+
+This message means the signed-in auth user is neither linked to a client
+(`profiles.client_id`) nor an admin (`public.admins`), **or** it is an admin but no
+client exists yet. To see which, run this in the SQL editor:
+
+```sql
+select u.email,
+       (a.user_id is not null) as is_admin,
+       p.client_id
+from auth.users u
+left join public.admins a on a.user_id = u.id
+left join public.profiles p on p.id = u.id
+order by u.created_at;
+
+select count(*) as clients from public.clients;
+```
+
+- `is_admin = true` and `clients = 0`: an admin signed in with no clients. The
+  Admin tab opens on "Create a client" — create one and the tab fills in. (Older
+  builds blocked this; the fix is the `emptyData()`/`create-client` change in
+  `portal.js`.)
+- `is_admin = false` for the admin login: the row in `public.admins` is missing.
+  Run the two inserts from step 3 using that user's UUID.
+- No rows at all for your user: the login lives in a different Supabase project
+  than the `CONFIG.url` in `portal.js`.
 
 ## 6. Documents
 

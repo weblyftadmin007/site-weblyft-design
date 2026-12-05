@@ -180,6 +180,13 @@
     return out;
   }
 
+  // An admin needs the admin view even before a first client exists, so the
+  // per-client data starts empty rather than null. A client with no link still
+  // gets null and the "not linked" panel.
+  function emptyData() {
+    return { purchases: [], runs: [], tasks: [], checks: [], targets: [], documents: [] };
+  }
+
   /* --- 4. Charts (hand-written SVG) ---------------------------------------- */
 
   function sparkline(values) {
@@ -407,7 +414,7 @@
 
     if (!state.clientId) {
       state.services = [];
-      state.data = null;
+      state.data = state.admin ? emptyData() : null;
       return;
     }
 
@@ -1066,7 +1073,7 @@
 
   async function adminSave(form) {
     var action = form.getAttribute('data-admin-form');
-    if (!state.clientId) {
+    if (action !== 'create-client' && !state.clientId) {
       adminFormError(form, 'Create or pick a client first.');
       return;
     }
