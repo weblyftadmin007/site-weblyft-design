@@ -29,6 +29,38 @@ create table if not exists public.clients (
   created_at timestamptz not null default now()
 );
 
+-- The fixed question panel. One row per buyer question, reused by every run so
+-- month-to-month comparison is against the same words. A prompt is archived,
+-- not reworded, because past runs keep the text they were actually run with.
+create table if not exists public.prompts (
+  id          bigserial primary key,
+  client_id   uuid not null references public.clients (id) on delete cascade,
+  prompt      text not null,
+  intent      text not null default 'commercial' check (intent in
+                ('informational', 'problem', 'commercial', 'comparison', 'transactional')),
+  active      boolean not null default true,
+  sort_order  integer not null default 0,
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists prompts_client_text
+  on public.prompts (client_id, lower(btrim(prompt)));
+create index if not exists prompts_client_order
+  on public.prompts (client_id, sort_order);
+
+-- Competitors named in answers. aliases is a comma-separated list of spelling
+-- variants, so "Leeds Roof Co" and "Leeds Roofing Company" count as one company
+-- in the "who is named instead" list instead of splitting the count.
+create table if not exists public.competitors (
+  id          bigserial primary key,
+  client_id   uuid not null references public.clients (id) on delete cascade,
+  name        text not null,
+  aliases     text,
+  active      boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists competitors_client_name
+  on public.competitors (client_id, lower(btrim(name)));
+
 -- profiles links a Supabase Auth user to a client. Admins have a row here too,
 -- with client_id null, so a login can exist before it is tied to a client.
 create table if not exists public.profiles (
@@ -62,6 +94,10 @@ create table if not exists public.runs (
   client_id   uuid not null references public.clients (id) on delete cascade,
   run_date    date not null,
   question    text not null,
+  -- Nullable on purpose: rows recorded before the question panel existed keep
+  -- only their text. question stays the evidence of what was asked; prompt_id
+  -- is what groups the same question across months.
+  prompt_id   bigint references public.prompts (id) on delete set null,
   platform    text not null,
   mentioned   boolean not null default false,
   position    integer,
@@ -71,6 +107,7 @@ create table if not exists public.runs (
   created_at  timestamptz not null default now()
 );
 create index if not exists runs_client_date on public.runs (client_id, run_date desc);
+create index if not exists runs_client_prompt on public.runs (client_id, prompt_id);
 
 create table if not exists public.tasks (
   id          bigserial primary key,
@@ -212,6 +249,8 @@ grant execute on function public.admin_link_profile(text, uuid) to authenticated
 
 alter table public.clients   enable row level security;
 alter table public.profiles  enable row level security;
+alter table public.prompts   enable row level security;
+alter table public.competitors enable row level security;
 alter table public.admins    enable row level security;
 alter table public.purchases enable row level security;
 alter table public.runs      enable row level security;
@@ -292,6 +331,44 @@ create policy runs_admin_write on public.runs
   using (public.is_admin())
   with check (public.is_admin());
 
+-- prompts and competitors: the panel is part of the paid measurement, so
+-- either the audit or monthly tracking unlocks it for the client. Only an
+-- admin writes it. The portal shows the same panel to the client in the audit
+-- heatmap, which is why both services qualify.
+drop policy if exists prompts_read on public.prompts;
+create policy prompts_read on public.prompts
+  for select to authenticated
+  using (
+    public.is_admin()
+    or (
+      client_id = public.my_client()
+      and (public.has_service('audit') or public.has_service('monthly'))
+    )
+  );
+
+drop policy if exists prompts_admin_write on public.prompts;
+create policy prompts_admin_write on public.prompts
+  for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists competitors_read on public.competitors;
+create policy competitors_read on public.competitors
+  for select to authenticated
+  using (
+    public.is_admin()
+    or (
+      client_id = public.my_client()
+      and (public.has_service('audit') or public.has_service('monthly'))
+    )
+  );
+
+drop policy if exists competitors_admin_write on public.competitors;
+create policy competitors_admin_write on public.competitors
+  for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
 -- tasks: each task belongs to the service it was written for.
 drop policy if exists tasks_read on public.tasks;
 create policy tasks_read on public.tasks
@@ -356,12 +433,14 @@ create policy documents_admin_write on public.documents
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on
   public.clients, public.profiles, public.admins, public.purchases,
+  public.prompts, public.competitors,
   public.runs, public.tasks, public.checks, public.targets, public.documents
   to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
 revoke all on
   public.clients, public.profiles, public.admins, public.purchases,
+  public.prompts, public.competitors,
   public.runs, public.tasks, public.checks, public.targets, public.documents
   from anon;
 

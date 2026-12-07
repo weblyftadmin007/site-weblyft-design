@@ -262,6 +262,7 @@
 .series-2 { stroke: var(--flame); }
 .series-3 { stroke: var(--ink-3); }
 .series-4 { stroke: var(--flame-ink); }
+.series-5 { stroke: var(--flame); stroke-opacity: 0.55; }
 .chart-ref { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 5; }
 .chart-axis { stroke: var(--rule-soft); stroke-width: 1; }
 .chart-tick {
@@ -289,6 +290,7 @@
 .legend-swatch.series-2 { background: var(--flame); }
 .legend-swatch.series-3 { background: var(--ink-3); }
 .legend-swatch.series-4 { background: var(--flame-ink); }
+.legend-swatch.series-5 { background: var(--flame); opacity: 0.55; }
 .legend-swatch.chart-ref { background: none; border-top: 2px dashed var(--ink); height: 0; }
 
 /* --- Horizontal bars ----------------------------------------------------- */
@@ -325,7 +327,7 @@
 .heat-head,
 .heat-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(4, 30px);
+  grid-template-columns: minmax(0, 1fr) repeat(5, 30px);
   gap: 6px 8px;
   align-items: center;
 }
@@ -357,6 +359,12 @@
 }
 .heat-legend li { display: flex; align-items: center; gap: 7px; margin: 0; }
 .heat-legend .heat-cell { width: 14px; height: 14px; }
+@media (max-width: 520px) {
+  .heat-head,
+  .heat-row { grid-template-columns: minmax(0, 1fr) repeat(5, 22px); gap: 4px 6px; }
+  .heat-cell { width: 22px; height: 22px; }
+  .heat-head span { font-size: 0.5rem; letter-spacing: 0; }
+}
 
 /* --- Locked service card ------------------------------------------------- */
 .plate.lock { border-left: 10px solid var(--flame); }
@@ -381,6 +389,134 @@
 .admin-panel h2::before { content: '+'; color: var(--flame-ink); font-family: var(--font-mono); margin-right: 8px; }
 .admin-panel > p { font-size: 0.875rem; color: var(--ink-3); margin-bottom: 16px; }
 .admin-panel .form { gap: 14px; }
+.admin-panel .form + .form { margin-top: 14px; }
+
+.admin-span-2 { grid-column: 1 / -1; }
+
+/* Section labels break the profile into chapters instead of one long list of
+   panels. They sit between grids, so the panels inside each section still line
+   up two by two. */
+.admin-section {
+  margin: var(--s-4) 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Tasks, grouped by service: the working list on a client profile. */
+.task-group { margin-top: 18px; }
+.task-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: 0.8125rem;
+}
+.task-group-head .mono {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+.task-group .admin-rows { border-top: 0; margin-bottom: 0; }
+.task-title {
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.task-title em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--ink-3);
+}
+.admin-rows li.is-done .task-title { text-decoration: line-through; color: var(--ink-3); }
+
+/* Visibility score: one number, then the parts that made it. */
+.score {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+  gap: 18px 28px;
+  align-items: center;
+  margin: 8px 0 14px;
+}
+@media (max-width: 620px) { .score { grid-template-columns: 1fr; } }
+.score-value {
+  margin: 0;
+  font-size: clamp(2.75rem, 6vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  color: var(--ink);
+}
+.score-value span {
+  margin-left: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.score-parts { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.score-parts li {
+  display: grid;
+  grid-template-columns: 132px minmax(60px, 1fr) 34px;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+}
+.score-part-label { font-size: 0.75rem; font-weight: 600; }
+.score-part-bar { display: block; height: 8px; background: var(--rule-soft); }
+.score-part-bar i { display: block; height: 100%; background: var(--flame); }
+.score-parts .mono { font-size: 0.625rem; text-align: right; color: var(--ink-3); }
+.score-part-detail {
+  grid-column: 1 / -1;
+  margin-top: -2px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+/* Recorded rows: collapsed, so the archive does not bury the work. */
+.admin-details { border-top: 1px solid var(--rule-soft); }
+.admin-details:first-of-type { border-top: 2px solid var(--ink); }
+.admin-details summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 0.875rem;
+  list-style: none;
+  cursor: pointer;
+}
+.admin-details summary::-webkit-details-marker { display: none; }
+.admin-details summary::before {
+  content: '+';
+  width: 14px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--flame-ink);
+}
+.admin-details[open] summary::before { content: '\2212'; }
+.admin-details summary .mono {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--ink-3);
+}
+.admin-details .admin-rows { margin: 0 0 12px; border-top: 0; }
 .admin-panel .field label { font-size: 0.625rem; }
 .admin-panel .input { min-height: 46px; font-size: 0.9375rem; }
 .admin-panel textarea.input { min-height: 120px; font-family: var(--font-mono); font-size: 0.8125rem; }
@@ -421,6 +557,243 @@
 .admin-clients .who { font-weight: 700; color: var(--ink); font-size: 0.9375rem; }
 .admin-clients .meta { font-family: var(--font-mono); font-size: 0.625rem; color: var(--ink-3); }
 .admin-clients .btn { min-height: 38px; padding: 6px 12px; font-size: 0.625rem; }
+
+/* Question panel and competitor rows: short controls instead of full-width
+   buttons, so a panel of twenty questions stays scannable. */
+.admin-rows {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+.admin-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.admin-rows .prompt-text {
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.admin-rows .prompt-text em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--ink-3);
+}
+.admin-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.admin-row-actions .btn { width: auto; min-height: 34px; padding: 5px 10px; font-size: 0.625rem; }
+.admin-row-actions .input-mini { width: auto; min-height: 34px; padding: 4px 8px; font-size: 0.75rem; }
+
+/* --- Admin: client profiles ---------------------------------------------- */
+.admin-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: var(--s-3);
+}
+.admin-top .btn { min-height: 40px; padding: 7px 14px; font-size: 0.6875rem; }
+
+.client-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.client-list li { margin: 0; }
+.client-card {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.client-card:hover,
+.client-card:focus-visible {
+  background: var(--flame-pale);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate(-2px, -2px);
+}
+.client-card-text { display: grid; gap: 3px; min-width: 0; }
+.client-card-name {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.client-card-meta {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.client-card-go {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--flame-ink);
+  border-bottom: 2px solid var(--flame-ink);
+  padding-bottom: 2px;
+}
+
+/* --- Admin: permanent delete --------------------------------------------- */
+.danger-zone {
+  border-color: var(--flame-ink);
+  border-left-width: 10px;
+  margin-top: var(--s-3);
+}
+.danger-zone h2::before { content: none; }
+.danger-zone .warn-sign { color: var(--flame-ink); margin-right: 4px; }
+.danger-zone .danger-lede { color: var(--ink); font-size: 0.9375rem; }
+.danger-list {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.danger-list li { margin: 0 0 6px; }
+.danger-zone .field { margin-bottom: 16px; }
+
+.btn-danger {
+  background: var(--flame-ink);
+  border-color: var(--flame-ink);
+  color: var(--paper);
+}
+.btn-danger:hover,
+.btn-danger:focus-visible {
+  background: var(--flame);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.btn-danger:disabled,
+.btn-danger:disabled:hover,
+.btn-danger:disabled:focus-visible {
+  background: var(--paper-deep);
+  border-color: var(--rule-soft);
+  color: var(--ink-3);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* --- Owner guide (admin only) -------------------------------------------- */
+/* Long-form manual: jump nav, jump nav, two-column service intros, and the
+   target lists. It uses the same plate and mono conventions as the profile. */
+.owner-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  margin-top: var(--s-3);
+}
+.owner-entry .btn { width: auto; }
+.owner-entry h2 { margin-top: 2px; }
+.owner-entry p { margin-bottom: 0; }
+
+.guide-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 var(--s-3);
+}
+.guide-jump button {
+  border: 2px solid var(--ink);
+  background: var(--paper-raise);
+  color: var(--ink);
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.guide-jump button:hover,
+.guide-jump button:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.guide-section { margin-top: var(--s-3); scroll-margin-top: 18px; }
+.guide-section h2 { margin: 2px 0 10px; }
+.guide-section h3 { margin: 20px 0 8px; font-size: 0.9375rem; }
+.guide-section .eyebrow { margin-bottom: 2px; }
+.guide-copy {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.guide-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 30px;
+  margin-top: 6px;
+}
+.guide-list,
+.guide-steps,
+.guide-targets {
+  margin: 6px 0 10px;
+  padding-left: 22px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.guide-list li,
+.guide-steps li,
+.guide-targets li { margin: 0 0 7px; }
+.guide-steps li::marker { font-family: var(--font-mono); font-weight: 700; }
+
+.guide-details { margin-top: 10px; }
+.guide-phase {
+  border-left: 4px solid var(--flame);
+  padding-left: 16px;
+  margin: 20px 0;
+}
+.guide-phase h3 { margin: 2px 0 8px; }
+.guide-phase .mono { margin: 0; font-size: 0.625rem; }
+
+.guide-ref td,
+.guide-ref th { vertical-align: top; }
+.guide-ref td { font-size: 0.8125rem; line-height: 1.5; }
+.guide-ref th[scope='row'] { font-weight: 700; }
+.guide-ref code { font-family: var(--font-mono); font-size: 0.75rem; }
+
+.guide-targets { list-style: decimal; padding-left: 24px; }
+.guide-targets strong { display: block; }
+.guide-targets span {
+  display: block;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 760px) {
+  .guide-two { grid-template-columns: 1fr; }
+}
 
 /* --- Print --------------------------------------------------------------- */
 @media print {

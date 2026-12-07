@@ -79,6 +79,16 @@ insert into public.documents (client_id, title, storage_path) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'November audit', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/audit-november.pdf'),
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'December tracking', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb/tracking-december.pdf');
 
+-- One question panel row and one competitor per client. A reads the panel
+-- through the audit, B through monthly tracking, so both should see their own.
+insert into public.prompts (client_id, prompt, intent) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'who fits a new roof in leeds', 'commercial'),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'best dentist in bristol', 'commercial');
+
+insert into public.competitors (client_id, name, aliases) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Leeds Roof Co', 'Leeds Roofing Company'),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Bristol Smile', null);
+
 -- 4. Act as client A --------------------------------------------------------
 set local role authenticated;
 set local request.jwt.claims =
@@ -121,6 +131,16 @@ select 'A sees its own document only' as test,
        case when count(*) = 1 then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
 from public.documents;
 
+select 'A sees its own question panel only' as test,
+       case when count(*) = 1
+            then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
+from public.prompts;
+
+select 'A cannot read B competitors' as test,
+       case when count(*) = 0
+            then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
+from public.competitors where client_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+
 -- 5. Act as client B --------------------------------------------------------
 set local request.jwt.claims =
   '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
@@ -137,6 +157,16 @@ select 'B cannot read A documents' as test,
        case when count(*) = 1 then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
 from public.documents;
 
+select 'B sees its own question panel through monthly tracking' as test,
+       case when count(*) = 1
+            then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
+from public.prompts;
+
+select 'B cannot read A competitors' as test,
+       case when count(*) = 0
+            then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
+from public.competitors where client_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+
 -- 6. Writes must be refused for a client -----------------------------------
 do $$
 begin
@@ -146,6 +176,13 @@ begin
     raise notice 'FAIL: client B was able to insert a run.';
   exception when insufficient_privilege then
     raise notice 'PASS: client B cannot insert a run (RLS refused it).';
+  end;
+  begin
+    insert into public.prompts (client_id, prompt)
+    values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'a test question');
+    raise notice 'FAIL: client B was able to insert a prompt.';
+  exception when insufficient_privilege then
+    raise notice 'PASS: client B cannot edit the question panel (RLS refused it).';
   end;
 end $$;
 
@@ -165,6 +202,14 @@ from public.runs;
 select 'Admin reads every document' as test,
        case when count(*) = 2 then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
 from public.documents;
+
+select 'Admin reads both question panels' as test,
+       case when count(*) = 2 then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
+from public.prompts;
+
+select 'Admin reads both competitor lists' as test,
+       case when count(*) = 2 then 'PASS' else 'FAIL (' || count(*) || ' rows)' end as result
+from public.competitors;
 
 -- 8. Anon must get nothing ------------------------------------------------
 -- The portal always signs in first, so an anonymous request is a bug, not a
